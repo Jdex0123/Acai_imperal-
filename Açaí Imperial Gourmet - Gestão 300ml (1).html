@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Açaí Imperial Gourmet - Gestão 300ml</title>
+
+  <!-- PWA & Android -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4A148C">
+
+  <!-- Suporte para iPhone (iOS) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Açaí Imperial">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F5F3F7;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* Barra de rolagem oculta nas abas horizontais se necessário */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-full text-sm font-bold shadow-lg border border-[#FBC02D] bg-[#2D0A4E] text-[#FBC02D] whitespace-nowrap transition-all"></div>
+
+  <!-- ==================== CABEÇALHO & NAVEGAÇÃO FIXA NO TOPO ==================== -->
+  <header class="sticky top-0 z-40 bg-gradient-to-br from-[#2D0A4E] via-[#4A148C] to-[#5E1EA6] text-white shadow-lg border-b-2 border-[#FBC02D]">
+    <div class="max-w-2xl mx-auto px-3 pt-3 pb-2 flex items-center justify-between gap-2">
+      <!-- Marca -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FDD835] to-[#FBC02D] text-[#2D0A4E] flex items-center justify-center text-lg font-black shadow shrink-0">
+          👑
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-[#FBC02D] leading-tight truncate">
+            Açaí Imperial Gourmet
+          </h1>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-purple-200 font-medium">Gestão 300ml</span>
+            <span id="cloud-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/15 text-purple-100 border border-white/20">
+              ● Local
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações do Topo -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openCloudModal()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-[#FBC02D]/50 text-xs font-bold flex items-center gap-1 transition">
+          <span>☁️</span>
+          <span class="hidden sm:inline">Nuvem</span>
+        </button>
+        <button onclick="openBackupModal()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1 transition">
+          <span>💾</span>
+          <span class="hidden sm:inline">Backup</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Abas FIXA NO TOPO -->
+    <nav class="max-w-2xl mx-auto px-2 pb-2 pt-1 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('inicio')" data-tab="inicio" class="nav-tab flex-1 min-w-[60px] py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition bg-[#FBC02D] text-[#2D0A4E] shadow">
+        <span class="text-sm leading-none">📊</span>
+        <span>Início</span>
+      </button>
+      <button onclick="switchTab('precos')" data-tab="precos" class="nav-tab flex-1 min-w-[60px] py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition text-purple-100 hover:bg-white/10">
+        <span class="text-sm leading-none">🏷️</span>
+        <span>Preços</span>
+      </button>
+      <button onclick="switchTab('vender')" data-tab="vender" class="nav-tab flex-1 min-w-[60px] py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition text-purple-100 hover:bg-white/10">
+        <span class="text-sm leading-none">🛒</span>
+        <span>Vender</span>
+      </button>
+      <button onclick="switchTab('estoque')" data-tab="estoque" class="nav-tab flex-1 min-w-[60px] py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition text-purple-100 hover:bg-white/10">
+        <span class="text-sm leading-none">📦</span>
+        <span>Estoque</span>
+      </button>
+      <button onclick="switchTab('caixa')" data-tab="caixa" class="nav-tab flex-1 min-w-[60px] py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition text-purple-100 hover:bg-white/10">
+        <span class="text-sm leading-none">💰</span>
+        <span>Caixa</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-3 py-4 space-y-4">
+
+    <!-- ==================== ABA 1: INÍCIO (DASHBOARD) ==================== -->
+    <section id="tab-inicio" class="tab-content space-y-4">
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-gradient-to-br from-[#4A148C] to-[#2D0A4E] text-white p-4 rounded-2xl shadow-md border border-[#FBC02D]/60">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-purple-200">Lucro Líquido Real</div>
+          <div id="kpi-lucro" class="text-xl font-extrabold text-[#FBC02D] mt-1">R$ 0,00</div>
+          <div id="kpi-margem" class="text-[11px] text-purple-200 mt-1">Margem média: 0%</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Faturamento Bruto</div>
+          <div id="kpi-faturamento" class="text-xl font-extrabold text-gray-900 mt-1">R$ 0,00</div>
+          <div id="kpi-garrafas" class="text-[11px] text-purple-700 font-semibold mt-1">0 garrafas vendidas</div>
+        </div>
+      </div>
+
+      <!-- Meta Mensal -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-[#4A148C] flex items-center gap-1.5">🎯 Meta Mensal de Lucro</h2>
+          <button onclick="openMetaModal()" class="text-xs font-bold text-[#4A148C] bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-lg border border-purple-200">
+            Editar Meta
+          </button>
+        </div>
+        <div class="flex justify-between text-xs font-bold mb-1.5">
+          <span id="meta-atual" class="text-emerald-700">R$ 0,00</span>
+          <span id="meta-alvo" class="text-[#4A148C]">Meta: R$ 3.000,00</span>
+        </div>
+        <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+          <div id="meta-barra" class="h-full bg-gradient-to-r from-[#4A148C] to-[#FBC02D] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="meta-texto" class="text-xs text-gray-500 mt-2">
+          Faltam R$ 3.000,00 para atingir a meta mensal.
+        </div>
+      </div>
+
+      <!-- Ranking de Sabores -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+        <h2 class="text-sm font-bold text-[#4A148C] mb-3 flex items-center gap-1.5">🍇 Ranking de Sabores</h2>
+        <div id="ranking-sabores" class="space-y-2 text-sm text-gray-500"></div>
+      </div>
+
+      <!-- Alertas de Estoque Baixo -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-[#4A148C] flex items-center gap-1.5">⚠️ Alertas de Estoque</h2>
+          <button onclick="switchTab('estoque')" class="text-xs font-bold text-[#4A148C] underline">Ver todos</button>
+        </div>
+        <div id="alertas-estoque" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: PREÇOS (FICHA TÉCNICA & DUAL) ==================== -->
+    <section id="tab-precos" class="tab-content hidden space-y-4">
+      <!-- Config Taxa iFood -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-[#4A148C]">🛵 Taxa Total iFood (%)</h2>
+          <span class="text-xs text-gray-500">Ex: Plano Entrega = 27%</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="number" id="cfg-taxa-ifood" step="0.5" min="0" max="60" class="w-full p-2.5 rounded-xl border border-gray-300 font-bold text-center text-base focus:outline-none focus:border-[#4A148C]">
+          <button onclick="salvarTaxaIfood()" class="px-4 py-2.5 rounded-xl bg-[#4A148C] text-[#FBC02D] font-bold text-sm shrink-0 shadow">
+            Aplicar
+          </button>
+        </div>
+        <p class="text-[11px] text-gray-500 mt-2">
+          * O sistema calcula automaticamente o preço ideal no iFood para você manter a <strong>mesma margem líquida em R$</strong> da venda direta.
+        </p>
+      </div>
+
+      <!-- Lista de Sabores e Precificação -->
+      <div id="lista-precos" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== ABA 3: VENDER (PDV RÁPIDO) ==================== -->
+    <section id="tab-vender" class="tab-content hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100 space-y-3">
+        <h2 class="text-sm font-bold text-[#4A148C] flex items-center gap-1.5">🛒 Registrar Nova Venda</h2>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Sabor (300ml)</label>
+            <select id="pdv-sabor" onchange="recalcularPDV()" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:border-[#4A148C]"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Quantidade</label>
+            <input type="number" id="pdv-qtd" value="1" min="1" oninput="recalcularPDV()" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold text-center focus:outline-none focus:border-[#4A148C]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Canal de Venda</label>
+            <select id="pdv-canal" onchange="recalcularPDV()" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:border-[#4A148C]">
+              <option value="Direto">💜 Direto / WhatsApp</option>
+              <option value="iFood">🛵 iFood</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Região / Cidade</label>
+            <select id="pdv-regiao" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:border-[#4A148C]">
+              <option value="Ribeirão Pires">Ribeirão Pires</option>
+              <option value="Suzano">Suzano</option>
+              <option value="Mogi das Cruzes">Mogi das Cruzes</option>
+              <option value="Mauá">Mauá</option>
+              <option value="Santo André">Santo André</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Preview de Cálculo do Pedido -->
+        <div class="bg-[#F5F3F7] rounded-xl p-3 border border-purple-100 space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Valor Cobrado (Total):</span>
+            <strong id="pdv-prev-total" class="text-gray-900">R$ 0,00</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Custo Insumos + Taxa:</span>
+            <strong id="pdv-prev-custo" class="text-red-600">- R$ 0,00</strong>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t border-gray-200 text-sm">
+            <span class="font-bold text-[#4A148C]">Lucro Líquido do Pedido:</span>
+            <strong id="pdv-prev-lucro" class="text-emerald-700 font-extrabold">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <button onclick="registrarVenda()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FBC02D] to-[#FDD835] text-[#2D0A4E] font-extrabold text-sm shadow-md active:scale-[0.98] transition">
+          ✅ Confirmar Venda e Baixar Estoque
+        </button>
+      </div>
+
+      <!-- Histórico de Vendas -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+        <h2 class="text-sm font-bold text-[#4A148C] mb-3">📜 Vendas Recentes</h2>
+        <div id="historico-vendas" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: ESTOQUE & SIMULADOR DE LOTE ==================== -->
+    <section id="tab-estoque" class="tab-content hidden space-y-4">
+      <!-- Simulador de Lote -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100 space-y-3">
+        <h2 class="text-sm font-bold text-[#4A148C] flex items-center gap-1.5">🏭 Simulador de Lote de Produção</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Sabor a Produzir</label>
+            <select id="lote-sabor" onchange="simularLote()" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Qtd. Garrafas (300ml)</label>
+            <input type="number" id="lote-qtd" value="20" min="1" oninput="simularLote()" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold text-center">
+          </div>
+        </div>
+        <div id="lote-resultado" class="bg-[#F5F3F7] p-3 rounded-xl border border-purple-100 text-xs space-y-1.5"></div>
+      </div>
+
+      <!-- Lista de Insumos -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+        <h2 class="text-sm font-bold text-[#4A148C] mb-3">📦 Estoque Atual de Insumos</h2>
+        <div id="lista-estoque" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 5: CAIXA & PONTO DE EQUILÍBRIO ==================== -->
+    <section id="tab-caixa" class="tab-content hidden space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-gradient-to-br from-[#4A148C] to-[#2D0A4E] text-white p-4 rounded-2xl shadow-md border border-[#FBC02D]/60">
+          <div class="text-[11px] font-semibold uppercase text-purple-200">Saldo Atual em Caixa</div>
+          <div id="caixa-saldo" class="text-xl font-extrabold text-[#FBC02D] mt-1">R$ 0,00</div>
+          <div class="text-[11px] text-purple-200 mt-1">Vendas + Extras - Saídas</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+          <div class="text-[11px] font-semibold uppercase text-gray-500">Ponto de Equilíbrio</div>
+          <div id="caixa-equilibrio" class="text-xl font-extrabold text-[#4A148C] mt-1">0 unid.</div>
+          <div id="caixa-fixos-sub" class="text-[11px] text-gray-500 mt-1">Custos fixos: R$ 0,00</div>
+        </div>
+      </div>
+
+      <!-- Lançamento Manual -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100 space-y-3">
+        <h2 class="text-sm font-bold text-[#4A148C]">💸 Registrar Despesa ou Receita Extra</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Tipo</label>
+            <select id="fin-tipo" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm bg-white">
+              <option value="despesa_fixa">🔴 Custo Fixo (Luz/Freezer/MEI)</option>
+              <option value="despesa_var">🟠 Despesa Variável / Insumo</option>
+              <option value="receita">🟢 Receita Extra / Aporte</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Valor (R$)</label>
+            <input type="number" step="0.01" id="fin-valor" placeholder="0,00" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Descrição</label>
+          <input type="text" id="fin-desc" placeholder="Ex: Conta de energia, Caixa de açaí..." class="w-full p-2.5 rounded-xl border border-gray-300 text-sm">
+        </div>
+        <button onclick="lancarCaixa()" class="w-full py-2.5 rounded-xl bg-[#4A148C] text-white font-bold text-sm shadow">
+          Salvar Lançamento
+        </button>
+      </div>
+
+      <!-- Extrato -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100">
+        <h2 class="text-sm font-bold text-[#4A148C] mb-3">📑 Extrato de Movimentações</h2>
+        <div id="lista-caixa" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: CONFIGURAÇÃO SUPABASE ==================== -->
+  <div id="modal-cloud" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-[#4A148C] text-base">☁️ Sincronização Supabase</h3>
+        <button onclick="closeModal('modal-cloud')" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-gray-500">
+        Conecte sua conta Supabase para manter os <strong>3 celulares (2 Android e 1 iPhone)</strong> sempre sincronizados com a tabela <code class="bg-gray-100 px-1 rounded">acai_estado</code>.
+      </p>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">Project URL</label>
+        <input type="url" id="sb-url" placeholder="https://seu-projeto.supabase.co" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">Anon / Publishable Key</label>
+        <input type="password" id="sb-key" placeholder="eyJhbGciOi..." class="w-full p-2.5 rounded-xl border border-gray-300 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">ID do Negócio / Família</label>
+        <input type="text" id="sb-id" value="gabriel-principal" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-semibold">
+      </div>
+
+      <div id="sb-status-msg" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+
+      <button onclick="salvarETestarSupabase()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#4A148C] to-[#5E1EA6] text-[#FBC02D] font-bold text-sm shadow">
+        🔌 Salvar & Testar Conexão
+      </button>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="puxarDaNuvem(true)" class="py-2 rounded-xl border border-[#4A148C] text-[#4A148C] font-bold text-xs hover:bg-purple-50">
+          ⬇️ Puxar da Nuvem
+        </button>
+        <button onclick="enviarParaNuvem(true)" class="py-2 rounded-xl bg-[#FBC02D] text-[#2D0A4E] font-bold text-xs hover:bg-[#FDD835]">
+          ⬆️ Enviar para Nuvem
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BACKUP JSON ==================== -->
+  <div id="modal-backup" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-[#4A148C] text-base">💾 Backup & Restauração</h3>
+        <button onclick="closeModal('modal-backup')" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-gray-500">Exporte uma cópia de segurança em JSON ou restaure dados em outro aparelho.</p>
+      <button onclick="exportarJSON()" class="w-full py-2.5 rounded-xl bg-[#4A148C] text-white font-bold text-sm">
+        ⬇️ Baixar Backup (.json)
+      </button>
+      <button onclick="copiarJSON()" class="w-full py-2 rounded-xl border border-[#4A148C] text-[#4A148C] font-bold text-sm">
+        📋 Copiar Código JSON
+      </button>
+      <div class="pt-2 border-t">
+        <label class="block text-xs font-bold text-gray-700 mb-1">Restaurar (Arquivo ou texto colado)</label>
+        <input type="file" accept=".json" onchange="importarArquivoJSON(event)" class="text-xs mb-2 w-full">
+        <textarea id="backup-txt" rows="3" placeholder="Cole o código JSON aqui..." class="w-full p-2 rounded-xl border border-gray-300 text-xs"></textarea>
+        <button onclick="importarTextoJSON()" class="w-full mt-2 py-2.5 rounded-xl bg-[#FBC02D] text-[#2D0A4E] font-bold text-sm">
+          ⬆️ Restaurar Dados
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: COMPRA DE INSUMO ==================== -->
+  <div id="modal-compra" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-[#4A148C]">➕ Registrar Compra</h3>
+        <button onclick="closeModal('modal-compra')" class="text-gray-400 font-bold text-lg">✕</button>
+      </div>
+      <input type="hidden" id="compra-id">
+      <div id="compra-nome" class="text-sm font-bold text-gray-800"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Qtd. Comprada</label>
+          <input type="number" step="0.1" id="compra-qtd" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Valor Pago (R$)</label>
+          <input type="number" step="0.01" id="compra-valor" class="w-full p-2.5 rounded-xl border border-gray-300 text-sm font-bold">
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-gray-700">
+        <input type="checkbox" id="compra-lancar-caixa" checked class="w-4 h-4 accent-[#4A148C]">
+        Abater automaticamente do Caixa
+      </label>
+      <button onclick="confirmarCompra()" class="w-full py-2.5 rounded-xl bg-[#FBC02D] text-[#2D0A4E] font-bold text-sm">
+        Confirmar Entrada
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDITAR META MENSAL ==================== -->
+  <div id="modal-meta" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-[#4A148C]">🎯 Editar Meta Mensal</h3>
+        <button onclick="closeModal('modal-meta')" class="text-gray-400 font-bold text-lg">✕</button>
+      </div>
+      <label class="block text-xs font-semibold text-gray-600">Meta de Lucro Líquido (R$)</label>
+      <input type="number" step="50" id="meta-input" class="w-full p-2.5 rounded-xl border border-gray-300 text-base font-bold text-center">
+      <button onclick="salvarMeta()" class="w-full py-2.5 rounded-xl bg-[#4A148C] text-[#FBC02D] font-bold text-sm">
+        Salvar Meta
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT PRINCIPAL ==================== -->
+  <script>
+    const DATA_KEY = 'acai_imperial_dados_v2';
+    const SB_CFG_KEY = 'acai_imperial_supabase_cfg';
+
+    const DEFAULT_STATE = {
+      metaMensal: 3000.00,
+      taxaIfood: 27.0,
+      sabores: [
+        { id: 'trad', nome: 'Tradicional', custoInsumo: 4.95, precoDireto: 14.00, extraId: null, extraQtd: 0 },
+        { id: 'ninho', nome: 'Ninho', custoInsumo: 5.85, precoDireto: 16.00, extraId: 'ninho', extraQtd: 0.03 },
+        { id: 'morango', nome: 'Morango', custoInsumo: 5.95, precoDireto: 16.00, extraId: 'morango', extraQtd: 0.04 },
+        { id: 'pacoca', nome: 'Paçoca', custoInsumo: 5.65, precoDireto: 15.50, extraId: 'pacoca', extraQtd: 0.03 },
+        { id: 'nutella', nome: 'Nutella', custoInsumo: 7.10, precoDireto: 18.00, extraId: 'nutella', extraQtd: 0.03 },
+        { id: 'maracuja', nome: 'Maracujá', custoInsumo: 5.80, precoDireto: 16.00, extraId: 'maracuja', extraQtd: 0.04 }
+      ],
+      estoque: [
+        { id: 'acai_base', nome: 'Açaí Base (polpa/creme)', un: 'kg', qtd: 10, min: 3 },
+        { id: 'garrafa', nome: 'Garrafas PET 300ml', un: 'un', qtd: 100, min: 25 },
+        { id: 'tampa_rotulo', nome: 'Tampas e Rótulos', un: 'un', qtd: 100, min: 25 },
+        { id: 'ninho', nome: 'Leite Ninho em Pó', un: 'kg', qtd: 1.5, min: 0.4 },
+        { id: 'morango', nome: 'Geleia / Calda Morango', un: 'kg', qtd: 1.2, min: 0.3 },
+        { id: 'pacoca', nome: 'Paçoca Triturada', un: 'kg', qtd: 1.2, min: 0.3 },
+        { id: 'nutella', nome: 'Nutella (Creme Avelã)', un: 'kg', qtd: 0.65, min: 0.2 },
+        { id: 'maracuja', nome: 'Calda / Mousse Maracujá', un: 'kg', qtd: 1.2, min: 0.3 }
+      ],
+      vendas: [],
+      caixa: []
+    };
+
+    let state = carregarLocal();
+    let sbConfig = carregarSbConfig();
+
+    function carregarLocal() {
+      try {
+        const raw = localStorage.getItem(DATA_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function carregarSbConfig() {
+      try {
+        const raw = localStorage.getItem(SB_CFG_KEY);
+        if (!raw) return { url: '', key: '', id: 'gabriel-principal' };
+        return JSON.parse(raw);
+      } catch (e) {
+        return { url: '', key: '', id: 'gabriel-principal' };
+      }
+    }
+
+    function salvarDados(syncCloud = true) {
+      localStorage.setItem(DATA_KEY, JSON.stringify(state));
+      if (syncCloud && sbConfig.url && sbConfig.key && sbConfig.id) {
+        enviarParaNuvem(false);
+      }
+    }
+
+    function fmt(v) {
+      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ==================== NAVEGAÇÃO ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-tab flex-1 min-w-[60px] py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition bg-[#FBC02D] text-[#2D0A4E] shadow';
+        } else {
+          btn.className = 'nav-tab flex-1 min-w-[60px] py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition text-purple-100 hover:bg-white/10';
+        }
+      });
+
+      renderizarTudo();
+    }
+
+    function renderizarTudo() {
+      renderInicio();
+      renderPrecos();
+      renderVender();
+      renderEstoque();
+      renderCaixa();
+    }
+
+    // ==================== SUPABASE REST API ====================
+    function cleanUrl(u) {
+      return (u || '').trim().replace(/\/+$/, '');
+    }
+
+    function setCloudBadge(status, label) {
+      const el = document.getElementById('cloud-badge');
+      if (status === 'ok') {
+        el.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/50';
+        el.textContent = label || '● Nuvem OK';
+      } else if (status === 'err') {
+        el.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-500/25 text-red-200 border border-red-400/50';
+        el.textContent = label || '● Erro Nuvem';
+      } else if (status === 'sync') {
+        el.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/50';
+        el.textContent = '↻ Sincronizando...';
+      } else {
+        el.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/15 text-purple-100 border border-white/20';
+        el.textContent = '● Local';
+      }
+    }
+
+    function openCloudModal() {
+      document.getElementById('sb-url').value = sbConfig.url || '';
+      document.getElementById('sb-key').value = sbConfig.key || '';
+      document.getElementById('sb-id').value = sbConfig.id || 'gabriel-principal';
+      document.getElementById('sb-status-msg').classList.add('hidden');
+      openModal('modal-cloud');
+    }
+
+    function showSbMsg(msg, isError) {
+      const el = document.getElementById('sb-status-msg');
+      el.className = `text-xs p-2.5 rounded-xl font-medium ${isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function salvarETestarSupabase() {
+      const url = cleanUrl(document.getElementById('sb-url').value);
+      const key = document.getElementById('sb-key').value.trim();
+      const id = (document.getElementById('sb-id').value.trim() || 'gabriel-principal');
+
+      if (!url || !key) {
+        return showSbMsg('Preencha a Project URL e a Anon Key.', true);
+      }
+
+      sbConfig = { url, key, id };
+      localStorage.setItem(SB_CFG_KEY, JSON.stringify(sbConfig));
+      setCloudBadge('sync');
+
+      try {
+        const res = await fetch(`${url}/rest/v1/acai_estado?id=eq.${encodeURIComponent(id)}&select=id,dados,atualizado_em`, {
+          headers: {
+            'apikey': key,
+            'Authorization': `Bearer ${key}`
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+
+        if (rows.length > 0 && rows[0].dados) {
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...rows[0].dados };
+          localStorage.setItem(DATA_KEY, JSON.stringify(state));
+          renderizarTudo();
+          showSbMsg('Conectado! Dados puxados da nuvem com sucesso.', false);
+          setCloudBadge('ok', '● Nuvem OK');
+        } else {
+          await enviarParaNuvem(false);
+          showSbMsg('Conectado! Seus dados atuais foram enviados para a nuvem.', false);
+          setCloudBadge('ok', '● Nuvem OK');
+        }
+      } catch (err) {
+        setCloudBadge('err');
+        showSbMsg('Falha na conexão. Verifique URL, Key e se a tabela acai_estado existe.', true);
+      }
+    }
+
+    async function enviarParaNuvem(showFeedback = false) {
+      if (!sbConfig.url || !sbConfig.key || !sbConfig.id) {
+        if (showFeedback) toast('Configure o Supabase primeiro!');
+        return;
+      }
+      setCloudBadge('sync');
+      try {
+        const res = await fetch(`${cleanUrl(sbConfig.url)}/rest/v1/acai_estado?on_conflict=id`, {
+          method: 'POST',
+          headers: {
+            'apikey': sbConfig.key,
+            'Authorization': `Bearer ${sbConfig.key}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({
+            id: sbConfig.id,
+            dados: state,
+            atualizado_em: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setCloudBadge('ok', '● Nuvem OK');
+        if (showFeedback) {
+          toast('Dados enviados para a nuvem!');
+          showSbMsg('Dados enviados com sucesso para o Supabase.', false);
+        }
+      } catch (e) {
+        setCloudBadge('err');
+        if (showFeedback) {
+          toast('Erro ao enviar para nuvem.');
+          showSbMsg('Erro ao enviar: verifique sua internet ou chave.', true);
+        }
+      }
+    }
+
+    async function puxarDaNuvem(showFeedback = false) {
+      if (!sbConfig.url || !sbConfig.key || !sbConfig.id) {
+        if (showFeedback) toast('Configure o Supabase primeiro!');
+        return;
+      }
+      setCloudBadge('sync');
+      try {
+        const res = await fetch(`${cleanUrl(sbConfig.url)}/rest/v1/acai_estado?id=eq.${encodeURIComponent(sbConfig.id)}&select=dados`, {
+          headers: {
+            'apikey': sbConfig.key,
+            'Authorization': `Bearer ${sbConfig.key}`
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        if (rows.length > 0 && rows[0].dados) {
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...rows[0].dados };
+          localStorage.setItem(DATA_KEY, JSON.stringify(state));
+          renderizarTudo();
+          setCloudBadge('ok', '● Nuvem OK');
+          if (showFeedback) {
+            toast('Dados atualizados da nuvem!');
+            showSbMsg('Dados puxados da nuvem com sucesso!', false);
+          }
+        } else {
+          setCloudBadge('ok', '● Nuvem OK');
+          if (showFeedback) showSbMsg('Nenhum dado salvo ainda com esse ID na nuvem.', true);
+        }
+      } catch (e) {
+        setCloudBadge('err');
+        if (showFeedback) {
+          toast('Erro ao puxar da nuvem.');
+          showSbMsg('Erro ao buscar dados no Supabase.', true);
+        }
+      }
+    }
+
+    // ==================== ABA 1: INÍCIO ====================
+    function renderInicio() {
+      const faturamento = state.vendas.reduce((a, v) => a + Number(v.total), 0);
+      const lucro = state.vendas.reduce((a, v) => a + Number(v.lucro), 0);
+      const garrafas = state.vendas.reduce((a, v) => a + Number(v.qtd), 0);
+      const margem = faturamento > 0 ? ((lucro / faturamento) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpi-lucro').textContent = fmt(lucro);
+      document.getElementById('kpi-margem').textContent = `Margem média: ${margem}%`;
+      document.getElementById('kpi-faturamento').textContent = fmt(faturamento);
+      document.getElementById('kpi-garrafas').textContent = `${garrafas} garrafa${garrafas === 1 ? '' : 's'} vendida${garrafas === 1 ? '' : 's'}`;
+
+      // Meta
+      const meta = Number(state.metaMensal) || 3000;
+      const pct = Math.min(100, Math.max(0, (lucro / meta) * 100));
+      document.getElementById('meta-atual').textContent = fmt(lucro);
+      document.getElementById('meta-alvo').textContent = `Meta: ${fmt(meta)}`;
+      document.getElementById('meta-barra').style.width = `${pct}%`;
+      const falta = meta - lucro;
+      document.getElementById('meta-texto').textContent = falta > 0
+        ? `Faltam ${fmt(falta)} (${(100 - pct).toFixed(0)}%) para atingir a meta.`
+        : `🎉 Meta batida! Superada em ${fmt(Math.abs(falta))}!`;
+
+      // Ranking
+      const mapa = {};
+      state.vendas.forEach(v => { mapa[v.saborNome] = (mapa[v.saborNome] || 0) + Number(v.qtd); });
+      const rank = Object.entries(mapa).sort((a, b) => b[1] - a[1]);
+      const rankEl = document.getElementById('ranking-sabores');
+      rankEl.innerHTML = rank.length === 0
+        ? '<p class="text-xs text-gray-400 text-center py-2">Nenhuma venda registrada ainda.</p>'
+        : rank.map(([nome, q], i) => `
+          <div class="flex justify-between items-center py-1.5 border-b border-gray-100 last:border-0">
+            <span class="font-semibold text-gray-800">${i + 1}º ${nome}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-[#4A148C] font-bold text-xs">${q} unid.</span>
+          </div>
+        `).join('');
+
+      // Alertas Estoque
+      const baixos = state.estoque.filter(e => Number(e.qtd) <= Number(e.min));
+      const alertaEl = document.getElementById('alertas-estoque');
+      alertaEl.innerHTML = baixos.length === 0
+        ? '<p class="text-xs text-emerald-700 font-semibold">✅ Todos os insumos estão com estoque em dia!</p>'
+        : baixos.map(e => `
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-red-50 border border-red-200">
+            <div>
+              <div class="text-xs font-bold text-red-800">${e.nome}</div>
+              <div class="text-[11px] text-red-600">Restam ${Number(e.qtd).toFixed(2)} ${e.un} (Mín: ${e.min} ${e.un})</div>
+            </div>
+            <button onclick="abrirCompra('${e.id}')" class="px-2.5 py-1 rounded-lg bg-[#FBC02D] text-[#2D0A4E] font-bold text-xs">+ Repor</button>
+          </div>
+        `).join('');
+    }
+
+    function openMetaModal() {
+      document.getElementById('meta-input').value = state.metaMensal;
+      openModal('modal-meta');
+    }
+
+    function salvarMeta() {
+      const val = parseFloat(document.getElementById('meta-input').value);
+      if (!isNaN(val) && val > 0) {
+        state.metaMensal = val;
+        salvarDados(true);
+        closeModal('modal-meta');
+        renderInicio();
+        toast('Meta atualizada!');
+      }
+    }
+
+    // ==================== ABA 2: PREÇOS ====================
+    function precoIfoodIdeal(sabor) {
+      const taxa = (Number(state.taxaIfood) || 27) / 100;
+      const lucroAlvo = sabor.precoDireto - sabor.custoInsumo;
+      return taxa < 0.9 ? (sabor.custoInsumo + lucroAlvo) / (1 - taxa) : sabor.precoDireto;
+    }
+
+    function renderPrecos() {
+      document.getElementById('cfg-taxa-ifood').value = state.taxaIfood;
+      const el = document.getElementById('lista-precos');
+      el.innerHTML = state.sabores.map((s, idx) => {
+        const lucroDir = s.precoDireto - s.custoInsumo;
+        const pIfood = precoIfoodIdeal(s);
+        return `
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-purple-100 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+              <span class="font-extrabold text-[#4A148C] text-sm">🍇 ${s.nome} (300ml)</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                Lucro Dir.: ${fmt(lucroDir)}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Custo/garrafa (R$)</label>
+                <input type="number" step="0.05" value="${s.custoInsumo.toFixed(2)}" onchange="atualizarSabor(${idx}, 'custoInsumo', this.value)" class="w-full p-2 rounded-lg border border-gray-300 text-sm font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Preço Direto (R$)</label>
+                <input type="number" step="0.50" value="${s.precoDireto.toFixed(2)}" onchange="atualizarSabor(${idx}, 'precoDireto', this.value)" class="w-full p-2 rounded-lg border border-purple-300 text-sm font-bold text-[#4A148C]">
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+              <span class="text-xs font-semibold text-red-700">🛵 Preço Ideal no iFood (${state.taxaIfood}%):</span>
+              <strong class="text-sm font-extrabold text-red-700">${fmt(pIfood)}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function salvarTaxaIfood() {
+      const val = parseFloat(document.getElementById('cfg-taxa-ifood').value);
+      if (!isNaN(val) && val >= 0) {
+        state.taxaIfood = val;
+        salvarDados(true);
+        renderPrecos();
+        recalcularPDV();
+        toast('Taxa iFood atualizada!');
+      }
+    }
+
+    function atualizarSabor(idx, campo, valor) {
+      const v = parseFloat(valor);
+      if (!isNaN(v) && v >= 0) {
+        state.sabores[idx][campo] = v;
+        salvarDados(true);
+        renderPrecos();
+        recalcularPDV();
+        toast('Preço salvo!');
+      }
+    }
+
+    // ==================== ABA 3: VENDER (PDV) ====================
+    function renderVender() {
+      const sel = document.getElementById('pdv-sabor');
+      const prev = sel.value;
+      sel.innerHTML = state.sabores.map(s => `<option value="${s.id}">${s.nome} - ${fmt(s.precoDireto)}</option>`).join('');
+      if (prev) sel.value = prev;
+      recalcularPDV();
+
+      const histEl = document.getElementById('historico-vendas');
+      if (state.vendas.length === 0) {
+        histEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">Nenhuma venda registrada ainda.</p>';
+      } else {
+        histEl.innerHTML = state.vendas.slice(0, 20).map(v => `
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${v.canal === 'iFood' ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-[#4A148C]'}">${v.canal}</span>
+                <strong class="text-xs text-gray-900">${v.qtd}x ${v.saborNome}</strong>
+              </div>
+              <div class="text-[11px] text-gray-500 mt-0.5">📍 ${v.regiao} • Lucro: <strong class="text-emerald-700">${fmt(v.lucro)}</strong></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <strong class="text-sm text-gray-900">${fmt(v.total)}</strong>
+              <button onclick="excluirVenda('${v.id}')" class="text-red-500 hover:text-red-700 text-sm px-1" title="Excluir">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function recalcularPDV() {
+      const saborId = document.getElementById('pdv-sabor').value;
+      const qtd = parseInt(document.getElementById('pdv-qtd').value) || 1;
+      const canal = document.getElementById('pdv-canal').value;
+      const s = state.sabores.find(x => x.id === saborId);
+      if (!s) return;
+
+      const unitPrice = canal === 'iFood' ? precoIfoodIdeal(s) : s.precoDireto;
+      const total = unitPrice * qtd;
+      const taxaVal = canal === 'iFood' ? total * ((Number(state.taxaIfood) || 27) / 100) : 0;
+      const custo = s.custoInsumo * qtd;
+      const lucro = total - taxaVal - custo;
+
+      document.getElementById('pdv-prev-total').textContent = fmt(total);
+      document.getElementById('pdv-prev-custo').textContent = `- ${fmt(custo + taxaVal)}`;
+      document.getElementById('pdv-prev-lucro').textContent = fmt(lucro);
+      return { total, custo: custo + taxaVal, lucro, saborNome: s.nome, sabor: s, qtd, canal };
+    }
+
+    function registrarVenda() {
+      const info = recalcularPDV();
+      if (!info || info.qtd <= 0) return;
+
+      const regiao = document.getElementById('pdv-regiao').value;
+      const venda = {
+        id: 'v_' + Date.now(),
+        data: new Date().toISOString(),
+        saborId: info.sabor.id,
+        saborNome: info.saborNome,
+        qtd: info.qtd,
+        canal: info.canal,
+        regiao,
+        total: Number(info.total.toFixed(2)),
+        custo: Number(info.custo.toFixed(2)),
+        lucro: Number(info.lucro.toFixed(2))
+      };
+
+      state.vendas.unshift(venda);
+
+      // Baixa automática no estoque
+      const baixar = (id, q) => {
+        const item = state.estoque.find(e => e.id === id);
+        if (item) item.qtd = Math.max(0, Number((Number(item.qtd) - q).toFixed(3)));
+      };
+      baixar('garrafa', info.qtd);
+      baixar('tampa_rotulo', info.qtd);
+      baixar('acai_base', info.qtd * 0.27);
+      if (info.sabor.extraId && info.sabor.extraQtd > 0) {
+        baixar(info.sabor.extraId, info.qtd * info.sabor.extraQtd);
+      }
+
+      document.getElementById('pdv-qtd').value = 1;
+      salvarDados(true);
+      renderizarTudo();
+      toast('Venda registrada e estoque atualizado!');
+    }
+
+    function excluirVenda(id) {
+      state.vendas = state.vendas.filter(v => v.id !== id);
+      salvarDados(true);
+      renderizarTudo();
+      toast('Venda excluída.');
+    }
+
+    // ==================== ABA 4: ESTOQUE & LOTE ====================
+    function renderEstoque() {
+      const sel = document.getElementById('lote-sabor');
+      const prev = sel.value;
+      sel.innerHTML = state.sabores.map(s => `<option value="${s.id}">${s.nome}</option>`).join('');
+      if (prev) sel.value = prev;
+      simularLote();
+
+      const el = document.getElementById('lista-estoque');
+      el.innerHTML = state.estoque.map(e => {
+        const baixo = Number(e.qtd) <= Number(e.min);
+        return `
+          <div class="flex justify-between items-center p-2.5 rounded-xl border ${baixo ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-100'}">
+            <div>
+              <div class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
+                ${e.nome}
+                ${baixo ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] uppercase">Baixo</span>' : ''}
+              </div>
+              <div class="text-[11px] text-gray-500">Atual: <strong class="${baixo ? 'text-red-700' : 'text-gray-800'}">${Number(e.qtd).toFixed(2)} ${e.un}</strong> (Mín: ${e.min} ${e.un})</div>
+            </div>
+            <button onclick="abrirCompra('${e.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#FBC02D] text-[#2D0A4E] font-bold text-xs shadow-sm">
+              + Compra
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function simularLote() {
+      const saborId = document.getElementById('lote-sabor').value;
+      const qtd = parseInt(document.getElementById('lote-qtd').value) || 0;
+      const s = state.sabores.find(x => x.id === saborId);
+      const resEl = document.getElementById('lote-resultado');
+      if (!s || qtd <= 0) { resEl.innerHTML = ''; return; }
+
+      const kgAcai = (qtd * 0.27).toFixed(2);
+      const custoTotal = s.custoInsumo * qtd;
+      const extraLinha = s.extraId
+        ? `<div class="flex justify-between"><span>Complemento (${s.nome}):</span><strong>${(qtd * s.extraQtd).toFixed(2)} kg</strong></div>`
+        : '';
+
+      resEl.innerHTML = `
+        <div class="flex justify-between"><span>Açaí Base necessário:</span><strong>${kgAcai} kg</strong></div>
+        <div class="flex justify-between"><span>Garrafas 300ml + Tampas/Rótulos:</span><strong>${qtd} unid.</strong></div>
+        ${extraLinha}
+        <div class="flex justify-between pt-1.5 border-t border-gray-200 font-bold text-[#4A148C]">
+          <span>Custo estimado do lote:</span><span>${fmt(custoTotal)}</span>
+        </div>
+      `;
+    }
+
+    function abrirCompra(id) {
+      const item = state.estoque.find(e => e.id === id);
+      if (!item) return;
+      document.getElementById('compra-id').value = id;
+      document.getElementById('compra-nome').textContent = `${item.nome} (Atual: ${item.qtd} ${item.un})`;
+      document.getElementById('compra-qtd').value = '';
+      document.getElementById('compra-valor').value = '';
+      openModal('modal-compra');
+    }
+
+    function confirmarCompra() {
+      const id = document.getElementById('compra-id').value;
+      const qtd = parseFloat(document.getElementById('compra-qtd').value) || 0;
+      const valor = parseFloat(document.getElementById('compra-valor').value) || 0;
+      const abater = document.getElementById('compra-lancar-caixa').checked;
+
+      if (qtd <= 0) return toast('Informe a quantidade!');
+      const item = state.estoque.find(e => e.id === id);
+      if (item) item.qtd = Number((Number(item.qtd) + qtd).toFixed(3));
+
+      if (abater && valor > 0) {
+        state.caixa.unshift({
+          id: 'cx_' + Date.now(),
+          data: new Date().toISOString(),
+          tipo: 'despesa_var',
+          desc: `Compra estoque: ${qtd} ${item.un} de ${item.nome}`,
+          valor
+        });
+      }
+
+      salvarDados(true);
+      closeModal('modal-compra');
+      renderizarTudo();
+      toast('Estoque atualizado!');
+    }
+
+    // ==================== ABA 5: CAIXA ====================
+    function renderCaixa() {
+      const entradasVendas = state.vendas.reduce((a, v) => a + Number(v.total), 0);
+      const receitasExtras = state.caixa.filter(c => c.tipo === 'receita').reduce((a, c) => a + Number(c.valor), 0);
+      const despesas = state.caixa.filter(c => c.tipo !== 'receita').reduce((a, c) => a + Number(c.valor), 0);
+      const saldo = entradasVendas + receitasExtras - despesas;
+
+      const fixos = state.caixa.filter(c => c.tipo === 'despesa_fixa').reduce((a, c) => a + Number(c.valor), 0);
+      const lucroMedioUn = state.sabores.reduce((a, s) => a + (s.precoDireto - s.custoInsumo), 0) / state.sabores.length;
+      const pontoEq = lucroMedioUn > 0 ? Math.ceil(fixos / lucroMedioUn) : 0;
+
+      document.getElementById('caixa-saldo').textContent = fmt(saldo);
+      document.getElementById('caixa-equilibrio').textContent = `${pontoEq} unid.`;
+      document.getElementById('caixa-fixos-sub').textContent = `Custos fixos: ${fmt(fixos)}`;
+
+      const listEl = document.getElementById('lista-caixa');
+      if (state.caixa.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">Nenhum lançamento manual ainda.</p>';
+      } else {
+        listEl.innerHTML = state.caixa.map(c => {
+          const isRec = c.tipo === 'receita';
+          return `
+            <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
+              <div>
+                <div class="text-xs font-bold text-gray-800">${c.desc}</div>
+                <div class="text-[10px] text-gray-400">${new Date(c.data).toLocaleDateString('pt-BR')} • ${c.tipo === 'despesa_fixa' ? 'Custo Fixo' : isRec ? 'Receita Extra' : 'Variável'}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <strong class="text-xs ${isRec ? 'text-emerald-700' : 'text-red-600'}">${isRec ? '+' : '-'} ${fmt(c.valor)}</strong>
+                <button onclick="excluirCaixa('${c.id}')" class="text-gray-400 hover:text-red-600 text-xs">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function lancarCaixa() {
+      const tipo = document.getElementById('fin-tipo').value;
+      const valor = parseFloat(document.getElementById('fin-valor').value) || 0;
+      const desc = document.getElementById('fin-desc').value.trim();
+      if (!desc || valor <= 0) return toast('Preencha descrição e valor!');
+
+      state.caixa.unshift({
+        id: 'cx_' + Date.now(),
+        data: new Date().toISOString(),
+        tipo, desc, valor
+      });
+      document.getElementById('fin-valor').value = '';
+      document.getElementById('fin-desc').value = '';
+      salvarDados(true);
+      renderCaixa();
+      toast('Lançamento salvo no caixa!');
+    }
+
+    function excluirCaixa(id) {
+      state.caixa = state.caixa.filter(c => c.id !== id);
+      salvarDados(true);
+      renderCaixa();
+    }
+
+    // ==================== BACKUP JSON ====================
+    function openBackupModal() {
+      document.getElementById('backup-txt').value = '';
+      openModal('modal-backup');
+    }
+
+    function exportarJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `acai_imperial_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Backup baixado!');
+    }
+
+    function copiarJSON() {
+      const ta = document.getElementById('backup-txt');
+      ta.value = JSON.stringify(state);
+      ta.select();
+      document.execCommand('copy');
+      toast('JSON copiado!');
+    }
+
+    function importarTextoJSON() {
+      try {
+        const parsed = JSON.parse(document.getElementById('backup-txt').value.trim());
+        if (!parsed.sabores || !parsed.estoque) throw new Error('inválido');
+        state = parsed;
+        salvarDados(true);
+        closeModal('modal-backup');
+        renderizarTudo();
+        toast('Backup restaurado!');
+      } catch (e) {
+        toast('JSON inválido!');
+      }
+    }
+
+    function importarArquivoJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('backup-txt').value = e.target.result;
+        importarTextoJSON();
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    window.onload = function() {
+      renderizarTudo();
+      if (sbConfig.url && sbConfig.key && sbConfig.id) {
+        puxarDaNuvem(false);
+      }
+    };
+  </script>
+</body>
+</html>
